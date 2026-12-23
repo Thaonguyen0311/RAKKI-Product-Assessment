@@ -401,7 +401,7 @@ def export_products(db: Session = Depends(get_db)):
     workbook = Workbook()
     summary = workbook.active
     summary.title = 'Product summary'
-    summary.append(['ID', 'Name', 'Category', 'Process', 'Process ID', 'Material', 'Material ID', 'Material Category', 'Material verification', 'AI status', 'Assessment status'])
+    summary.append(['ID', 'Completion Date', 'Location', 'Category', 'Process', 'Process ID', 'Material', 'Material ID', 'Material Category', 'Product Name', 'Overall Condition', 'Product Is Intact', 'Product Is Clean', 'Quantity', 'Additional Notes'])
     materials = workbook.create_sheet('Material composition')
     materials.append(['Product ID', 'Product', 'Material', 'Category', 'Percentage by weight', 'Provenance', 'Verification', 'Evidence'])
     sustainability = workbook.create_sheet('Sustainability')
@@ -409,7 +409,7 @@ def export_products(db: Session = Depends(get_db)):
     evidence = workbook.create_sheet('Evidence')
     evidence.append(['Product ID', 'Product', 'Image', 'Reference', 'Verification'])
     for product in products:
-        summary.append([safe_cell(getattr(product, key)) for key in ('id', 'name', 'category', 'process', 'process_id', 'material', 'material_id', 'material_category', 'material_verification', 'ai_status', 'assessment_status')])
+        summary.append([safe_cell(getattr(product, key)) for key in ('id', 'completion_date', 'location', 'category', 'process', 'process_id', 'material', 'material_id', 'material_category', 'name', 'overall_condition', 'is_intact', 'is_clean', 'quantity', 'additional_notes')])
         for material in product.materials:
             materials.append([safe_cell(value) for value in [product.id, product.name, material.name, material.category, material.percentage, material.provenance, material.verification, material.evidence]])
         for assessment in db.scalars(select(Assessment).where(Assessment.product_id == product.id)):
@@ -426,3 +426,4 @@ def export_products(db: Session = Depends(get_db)):
     output.seek(0)
     return StreamingResponse(output, media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                              headers={'Content-Disposition': 'attachment; filename="rakki-products.xlsx"'})
+
